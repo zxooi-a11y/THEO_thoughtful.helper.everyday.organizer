@@ -444,3 +444,18 @@ test("locations open Google Maps", async () => {
   // not a web link → searched as text, never used as a link itself
   assert.ok(mapsUrl("javascript:alert(1)")!.startsWith("https://www.google.com/maps/search/"));
 });
+
+test("widget feed: only upcoming events, soonest first, nothing private", async () => {
+  const { widgetEvents } = await import("../lib/widgetFeed.ts");
+  const ev = (id: number, start: string, end: string | null, extra = {}) =>
+    ({ id, title: `E${id}`, kind: "other", start_date: start, end_date: end, start_time: "09:00", end_time: "", location: "Secret Place", url: "https://x.test", notes: "private notes", favorite: false, project_id: null, created_at: "", files: [], ...extra }) as never;
+  const list = [ev(1, "2026-12-10", null), ev(2, "2026-12-30", null), ev(3, "2026-12-18", "2026-12-22"), ev(4, "2026-12-21", null, { project_id: 7 }), ev(5, "2026-12-20", null, { start_time: "" })];
+  const out = widgetEvents(list, [{ id: 7, color: "#3b82f6" }], "2026-12-21");
+  assert.deepEqual(out.map((e) => e.id), [3, 4, 2]);                     // past one dropped; the running 18–22 one first
+  assert.deepEqual([out[0].start, out[0].end], ["2026-12-18", "2026-12-22"]);
+  assert.equal(out[1].fg.startsWith("#"), true);
+  assert.equal(out[1].bg.startsWith("#"), true);
+  const json = JSON.stringify(out);
+  for (const secret of ["Secret Place", "private notes", "x.test"]) assert.ok(!json.includes(secret), secret);
+  assert.equal(widgetEvents(list, [], "2026-12-21", 1).length, 1);
+});
