@@ -459,3 +459,13 @@ test("widget feed: only upcoming events, soonest first, nothing private", async 
   for (const secret of ["Secret Place", "private notes", "x.test"]) assert.ok(!json.includes(secret), secret);
   assert.equal(widgetEvents(list, [], "2026-12-21", 1).length, 1);
 });
+
+test("holidays: national and KL days are found, ordinary days are not", async () => {
+  const { holidaysOn, holidayLabel, HOLIDAYS } = await import("../lib/holidays.ts");
+  assert.equal(holidaysOn("2026-12-25")[0].name, "Christmas Day");
+  assert.equal(holidayLabel("2026-02-01"), "Thaipusam · Federal Territory Day");
+  assert.equal(holidayLabel("2027-06-08"), "Awal Muharram (replacement)");
+  assert.equal(holidayLabel("2026-12-24"), "");
+  assert.equal(HOLIDAYS.length, 45);
+  assert.ok(HOLIDAYS.every((h) => /^\d{4}-\d{2}-\d{2}$/.test(h.date)));
+});

@@ -12,6 +12,7 @@ import TaskDetail from "@/components/TaskDetail";
 import TaskEditor from "@/components/TaskEditor";
 import ProjectSelect from "@/components/ProjectSelect";
 import { api, fmtDate, localToday, localTz, MONTH_LONG, relDue, WEEKDAY } from "@/components/client";
+import { holidayLabel } from "@/lib/holidays";
 import { BellIcon, CalendarIcon, ChevronL, ChevronR, PlusIcon, SearchIcon } from "@/components/Icons";
 
 type View = "day" | "week" | "month";
@@ -280,6 +281,7 @@ export default function CalendarPage() {
 
           {view === "day" ? (
             <div className="day-list">
+              {holidayLabel(cursor) && <div className="holiday-banner">🇲🇾 {holidayLabel(cursor)} · public holiday</div>}
               {(eventsByDay.get(cursor) ?? []).map((e) => {
                 const k = { ...kindOf(e.kind), ...eventTheme(e.kind, projectById.get(e.project_id ?? -1)) };
                 return (
@@ -322,11 +324,13 @@ export default function CalendarPage() {
                 const out = view === "month" && d.slice(0, 7) !== cursor.slice(0, 7);
                 const show = expanded === d ? list : list.slice(0, maxChips);
                 return (
-                  <div key={d} className={`cell ${out ? "out" : ""} ${d === today ? "today" : ""} ${dragOver === d ? "drop" : ""}`}
+                  <div key={d} className={`cell ${out ? "out" : ""} ${d === today ? "today" : ""} ${dragOver === d ? "drop" : ""} ${holidayLabel(d) ? "holiday" : ""}`}
+                    title={holidayLabel(d) || undefined}
                     onDragOver={(e) => { e.preventDefault(); setDragOver(d); }}
                     onDragLeave={() => setDragOver(null)}
                     onDrop={(e) => { e.preventDefault(); setDragOver(null); const id = Number(e.dataTransfer.getData("text/plain")); if (id) moveTask(id, d); }}>
                     <div className="dhead"><span>{WEEKDAY[(toDate(d).getUTCDay() + 6) % 7]}</span><b>{d.slice(8)}</b></div>
+                    {holidayLabel(d) && <div className="holiday-name">{holidayLabel(d)}</div>}
                     {(eventsByDay.get(d) ?? []).map(eventChip)}
                     {show.map(chip)}
                     {list.length > show.length && <button className="more" onClick={() => setExpanded(d)}>+{list.length - show.length}</button>}
