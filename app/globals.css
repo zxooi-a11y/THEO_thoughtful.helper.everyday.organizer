@@ -156,12 +156,12 @@ body.resizing { cursor: col-resize; user-select: none; }
 .cell.today, .cell.today:not(.out) { box-shadow: inset 0 0 0 2px var(--accent); }
 .cell.drop, .cell.drop:not(.out) { background: var(--accent-soft); }
 /* Malaysian public holidays (national + KL): a soft orange-brown tint */
-.cell.holiday, .cell.holiday:not(.out) { background: #f1dcc3; box-shadow: inset 0 0 0 1px #e3c7a4; }
-.cell.holiday.out { background: #e6d8c6; box-shadow: none; }
+.cell.holiday, .cell.holiday:not(.out) { background: #ffe8c9; box-shadow: inset 0 0 0 1px #f0cfa3; }
+.cell.holiday.out { background: #f0e0cc; box-shadow: none; }
 .cell.holiday.today, .cell.holiday.today:not(.out) { box-shadow: inset 0 0 0 2px var(--accent); }
 .cell.holiday .dhead b { color: #7a4a1d; }
 .cell .holiday-name { font-size: 10.5px; font-weight: 700; line-height: 1.25; color: #8a5a2b; margin: -2px 0 2px; }
-.holiday-banner { background: #f1dcc3; color: #7a4a1d; border-radius: 12px; padding: 12px 16px; font-weight: 800; font-size: 13px; }
+.holiday-banner { background: #ffe8c9; color: #7a4a1d; border-radius: 12px; padding: 12px 16px; font-weight: 800; font-size: 13px; }
 .cell .dhead { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
 .cell .dhead b { color: var(--text); font-weight: 800; }
 .cell .chip { font-size: 11px; padding: 5px 8px; border-radius: 6px; cursor: grab; display: block; border: 0; text-align: left; }
